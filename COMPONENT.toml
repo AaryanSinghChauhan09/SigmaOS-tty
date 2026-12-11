@@ -1,0 +1,17 @@
+[component]
+name = "SigmaOS-tty"
+tier = 2
+stability = "stable"
+language = "rust"
+license = "GPL-3.0-or-later"
+description = "tty(1)-compatible system information tool"
+upstream = []
+
+[contract]
+provides = ["tty"]
+depends_on = []
+
+[maturity]
+status = "Implemented"
+test_evidence = "tty integration tests green"
+next_milestone = "Maintained"
