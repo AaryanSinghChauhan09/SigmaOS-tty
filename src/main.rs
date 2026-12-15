@@ -26,7 +26,13 @@ fn usage_full(p: &[u8]) -> Vec<u8> {
     v.extend_from_slice(b"Usage: ");
     v.extend_from_slice(p);
     v.extend_from_slice(
-        b" [OPTION]...\nPrint the file name of the terminal connected to standard input.\n\n  -s, --silent, --quiet   print nothing, only return an exit status\n      --help        display this help and exit\n      --version     output version information and exit\n\nGNU coreutils online help: <https://www.gnu.org/software/coreutils/>\nFull documentation <https://www.gnu.org/software/coreutils/tty>\nor available locally via: info '(coreutils) tty invocation'\n",
+        b" [OPTION]...\nPrint the file name of the terminal connected to standard input.\n\n  -s, --silent, --quiet   print nothing, only return an exit status\n      --help        display this help and exit\n      --version     output version information and exit\n\nGNU coreutils online help: <https://www.gnu.org/software/coreutils/>\n"
+    );
+    if !lc_messages_is_en() {
+        v.extend_from_slice(TRANSLATION_BUGS_LINE);
+    }
+    v.extend_from_slice(
+        b"Full documentation <https://www.gnu.org/software/coreutils/tty>\nor available locally via: info '(coreutils) tty invocation'\n",
     );
     v
 }
@@ -57,6 +63,59 @@ fn fail_bytes(p: &[u8], msg: &[u8], code: u8) -> ExitCode {
     let _ = err.write_all(b"\n");
     let _ = err.write_all(&try_help(p));
     ExitCode::from(code)
+}
+
+const TRANSLATION_BUGS_LINE: &[u8] =
+    b"Report any translation bugs to <https://translationproject.org/team/>\n";
+
+/// Whether the resolved LC_MESSAGES locale name starts with "en_", which
+/// suppresses the translation-bugs line in GNU --help output
+/// (coreutils emit_ancillary_info). LC_ALL > LC_MESSAGES > LANG; an
+/// "en_*" locale that is not installed resolves to "C" instead.
+fn lc_messages_is_en() -> bool {
+    let candidate = ["LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .filter_map(std::env::var_os)
+        .find(|v| !v.is_empty())
+        .map(|v| v.to_string_lossy().into_owned())
+        .unwrap_or_else(|| "C".to_string());
+    candidate.starts_with("en_") && locale_installed(&candidate)
+}
+
+fn locale_installed(name: &str) -> bool {
+    use std::sync::OnceLock;
+    static LIST: OnceLock<Vec<String>> = OnceLock::new();
+    let list = LIST.get_or_init(|| {
+        std::process::Command::new("locale")
+            .arg("-a")
+            .output()
+            .map(|o| {
+                String::from_utf8_lossy(&o.stdout)
+                    .lines()
+                    .map(str::to_owned)
+                    .collect()
+            })
+            .unwrap_or_default()
+    });
+    let want = split_locale(name);
+    list.iter()
+        .map(|e| split_locale(e.trim()))
+        .any(|(l, c)| l == want.0 && c == want.1)
+}
+
+fn split_locale(name: &str) -> (String, String) {
+    match name.split_once('.') {
+        Some((l, c)) => (l.to_string(), normalize_codeset(c)),
+        None => (name.to_string(), String::new()),
+    }
+}
+
+fn normalize_codeset(codeset: &str) -> String {
+    codeset
+        .chars()
+        .filter(|ch| ch.is_ascii_alphanumeric())
+        .flat_map(char::to_lowercase)
+        .collect()
 }
 
 fn main() -> ExitCode {
