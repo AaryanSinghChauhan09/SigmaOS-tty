@@ -24,3 +24,7 @@ cargo fmt --check
 ## Component notes
 
 - tty(1)-compatible system information tool
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-tty-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
