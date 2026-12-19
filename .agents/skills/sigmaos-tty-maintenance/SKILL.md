@@ -1,6 +1,6 @@
 ---
 name: sigmaos-tty-maintenance
-description: Maintain SigmaOS-tty (system): tty(1)-compatible system information tool
+description: "Maintain SigmaOS-tty (system): tty(1)-compatible system information tool"
 ---
 
 # SigmaOS-tty Maintenance & Parity Skill
