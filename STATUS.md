@@ -15,7 +15,7 @@
 
 ## Contract
 
-- Provides:  tty
+- Provides:  `tty`
 - Depends on:  
 - Interconnect hook: `tools-sigmaos.sh`
 
